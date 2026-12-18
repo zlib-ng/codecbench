@@ -5,10 +5,13 @@
   the `<NAME>_REPOSITORY` / `<NAME>_TAG` variables.
 - Binaries are named `codecbench_<backend>` and land in the build directory
   root. Backends: zlibng (reference), libdeflate, isal, slz, chromium_zlib,
-  madler_zlib, zlib_rs, miniz, libcompression (macOS only).
+  madler_zlib, zlib_rs, miniz, libcompression (macOS only), and
+  rattle_<variant> behind `WITH_RATTLE_VARIANTS` (x86-64 Linux only, off by default).
+- Rattle's linker joins each variant's code to its image after the link, so
+  run `codecbench_rattle_<variant>`, never `codecbench_rattle_<variant>_image`.
 - All binaries register identical benchmark names over the shared 0-9 level
   ladder, so their JSON outputs compare directly. libdeflate continues
-  through `level:12`, miniz through `level:10`, igzip spans levels 0-3,
+  through `level:12`, miniz and Rattle through `level:10`, igzip spans levels 0-3,
   libslz has a single level and registers no inflate benchmarks,
   libcompression's single fixed quality registers as `level:5`.
 - Deflate strategy variants (`/strategy:<name>`) register for zlib-ng, the

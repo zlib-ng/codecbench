@@ -32,6 +32,8 @@
 #  include "zstd_codec.h"
 #elif defined(BENCH_LIBCOMPRESSION)
 #  include "libcompression.h"
+#elif defined(BENCH_RATTLE)
+#  include "rattle.h"
 #else
 /* zlib-ng is both the reference and the default backend. */
 typedef zng_codec_compressor   codec_compressor;
