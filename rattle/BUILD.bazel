@@ -1,0 +1,40 @@
+# Copyright (C) 2026 Nathan Moinvaziri
+# For conditions of distribution and use, see copyright notice in zlib.h
+#
+# Copied to examples/zlib/codecbench in a Rattle checkout by scripts/rattle_kit.sh.
+
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+load("//bazel:rules.bzl", "rattle_exports", "rattle_join", "rattle_library")
+load("//examples/zlib:processor.bzl", "PROCESSOR")
+
+# Foreign code calls it, so it can't be proved.
+rattle_library(
+    name = "codecbench",
+    processor = PROCESSOR,
+    proved = False,
+    deps = [
+        "//examples/zlib:codec",
+        "//library/std",
+    ],
+)
+
+rattle_exports(
+    name = "exports",
+    crate = ":codecbench",
+)
+
+cc_binary(
+    name = "probe_image",
+    srcs = ["probe.c"],
+    tags = ["manual"],
+    deps = [":exports"],
+)
+
+# Built as the example's driver is, at O3 over the whole program.
+rattle_join(
+    name = "probe",
+    crate = ":codecbench",
+    image = ":probe_image",
+    o3 = True,
+    whole_program = True,
+)

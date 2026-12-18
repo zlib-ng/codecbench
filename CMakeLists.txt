@@ -390,6 +390,88 @@ if(WITH_ZLIB_RS)
 endif()
 
 #============================================================================
+# Rattle, the verified zlib in Rattle's examples/zlib. Rattle builds only on
+# x86-64 Linux and its compiler bootstraps in 4 to 6 hours, so it is off by
+# default. RATTLE_SOURCE_DIR takes a checkout whose compiler is built already.
+#============================================================================
+set(WITH_RATTLE_VARIANTS OFF CACHE STRING
+    "Rattle variants to benchmark: ON for every one this machine runs, or a list such as faster;lean-zip")
+set(RATTLE_SOURCE_DIR "" CACHE PATH "Local Rattle checkout overriding the fetched commit")
+if(WITH_RATTLE_VARIANTS)
+    if(NOT (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64"))
+        message(WARNING "Skipping Rattle codec benchmarks, Rattle builds only on x86-64 Linux")
+        set(WITH_RATTLE_VARIANTS OFF)
+    endif()
+endif()
+if(WITH_RATTLE_VARIANTS)
+    find_program(BAZEL_EXECUTABLE NAMES bazel bazelisk)
+    if(NOT BAZEL_EXECUTABLE)
+        message(WARNING "Skipping Rattle codec benchmarks, bazel not found")
+        set(WITH_RATTLE_VARIANTS OFF)
+    endif()
+endif()
+if(WITH_RATTLE_VARIANTS)
+    string(TOUPPER "${WITH_RATTLE_VARIANTS}" rattle_choice)
+    if(rattle_choice MATCHES "^(ON|YES|TRUE|Y|1)$")
+        set(RATTLE_VARIANTS faster lean-zip)
+        # The assembly variant runs only with these AVX-512 extensions
+        file(READ /proc/cpuinfo cpuinfo)
+        set(runs_assembly ON)
+        foreach(flag avx512vl avx512vbmi avx512_vbmi2 avx512_vnni avx512_vpopcntdq)
+            if(NOT cpuinfo MATCHES "[ \t]${flag}[ \n]")
+                set(runs_assembly OFF)
+            endif()
+        endforeach()
+        if(runs_assembly)
+            list(APPEND RATTLE_VARIANTS assembly)
+        else()
+            message(STATUS "Leaving out Rattle's assembly variant, this processor can't run it")
+        endif()
+    else()
+        set(RATTLE_VARIANTS ${WITH_RATTLE_VARIANTS})
+    endif()
+    foreach(variant ${RATTLE_VARIANTS})
+        if(NOT variant MATCHES "^(faster|lean-zip|assembly)$")
+            message(FATAL_ERROR "Rattle has no variant ${variant}, only faster, lean-zip and assembly")
+        endif()
+    endforeach()
+
+    if(NOT DEFINED RATTLE_REPOSITORY)
+        set(RATTLE_REPOSITORY https://github.com/anthropics/rattle.git)
+    endif()
+    if(NOT DEFINED RATTLE_TAG)
+        set(RATTLE_TAG 3237c1496bb7566637d2bacf51c67d8c984d4e56)
+    endif()
+
+    if(RATTLE_SOURCE_DIR)
+        FetchContent_Declare(rattle
+            SOURCE_DIR ${RATTLE_SOURCE_DIR}
+            )
+    else()
+        FetchContent_Declare(rattle
+            GIT_REPOSITORY ${RATTLE_REPOSITORY}
+            GIT_TAG ${RATTLE_TAG}
+            )
+    endif()
+    # The checkout has no CMake project, so this only populates it
+    FetchContent_MakeAvailable(rattle)
+    codec_git_version("${rattle_SOURCE_DIR}" "${RATTLE_TAG}" RATTLE_VERSION)
+
+    set(RATTLE_COMPILER ${rattle_SOURCE_DIR}/rattle/build/rattle)
+    # Ninja reruns a rule for an output it didn't build, and bootstrap.sh deletes the compiler first
+    if(NOT EXISTS ${RATTLE_COMPILER})
+        add_custom_command(OUTPUT ${RATTLE_COMPILER}
+            COMMAND ${CMAKE_COMMAND} -E chdir ${rattle_SOURCE_DIR}/antt
+                rustup target add x86_64-unknown-linux-musl
+            COMMAND ./bootstrap.sh
+            WORKING_DIRECTORY ${rattle_SOURCE_DIR}/rattle
+            COMMENT "Bootstrapping the Rattle compiler, which takes 4 to 6 hours"
+            USES_TERMINAL
+            )
+    endif()
+endif()
+
+#============================================================================
 # Codec benchmark executables, the same sources built once per backend
 #============================================================================
 set(BENCH_CODEC_SRCS
@@ -513,6 +595,49 @@ if(WITH_ZLIB_RS)
     list(APPEND BENCH_CODEC_TARGETS codecbench_zlib_rs)
 endif()
 
+if(WITH_RATTLE_VARIANTS)
+    # Each variant's image links its exports, and Rattle's linker then joins
+    # the variant's code to it. Only the joined file runs.
+    set(rattle_after ${RATTLE_COMPILER})
+    set(RATTLE_JOINED)
+    foreach(variant ${RATTLE_VARIANTS})
+        string(REPLACE "-" "_" name "${variant}")
+        set(kit ${CMAKE_BINARY_DIR}/rattle/${variant})
+        set(kit_files ${kit}/exports.o ${kit}/foreign.a ${kit}/codec.rts)
+        set(image codecbench_rattle_${name}_image)
+        set(joined ${CMAKE_BINARY_DIR}/codecbench_rattle_${name})
+
+        # One variant at a time, a bazel build replaces the last variant's outputs
+        add_custom_command(OUTPUT ${kit_files}
+            COMMAND ${CMAKE_COMMAND} -E env BAZEL=${BAZEL_EXECUTABLE}
+                ${PROJECT_SOURCE_DIR}/scripts/rattle_kit.sh ${rattle_SOURCE_DIR} ${kit} ${variant}
+            DEPENDS ${rattle_after} scripts/rattle_kit.sh
+                rattle/BUILD.bazel rattle/probe.c rattle/src/lib.rt
+            COMMENT "Building Rattle's ${variant} variant"
+            USES_TERMINAL
+            )
+        add_custom_target(rattle_kit_${name} DEPENDS ${kit_files})
+        set(rattle_after ${kit_files})
+
+        add_executable(${image} ${BENCH_CODEC_SRCS})
+        add_dependencies(${image} rattle_kit_${name})
+        target_compile_definitions(${image} PRIVATE BENCH_RATTLE=1
+            CODEC_VERSION="${RATTLE_VERSION} ${variant}")
+        target_link_libraries(${image} ${kit}/exports.o ${kit}/foreign.a -lc -Wl,-z,nodelete)
+        set_property(TARGET ${image} APPEND PROPERTY LINK_DEPENDS ${kit}/exports.o ${kit}/foreign.a)
+        list(APPEND BENCH_CODEC_TARGETS ${image})
+
+        add_custom_command(OUTPUT ${joined}
+            COMMAND ${RATTLE_COMPILER} link --crate-name codecbench_rattle_${name} --output ${joined}
+                --unproved --image $<TARGET_FILE:${image}> ${kit}/codec.rts
+            DEPENDS ${image} ${kit}/codec.rts
+            COMMENT "Joining Rattle's ${variant} variant into codecbench_rattle_${name}"
+            )
+        list(APPEND RATTLE_JOINED ${joined})
+    endforeach()
+    add_custom_target(codecbench_rattle ALL DEPENDS ${RATTLE_JOINED})
+endif()
+
 foreach(codec_target ${BENCH_CODEC_TARGETS})
     target_compile_definitions(${codec_target} PRIVATE
         -DTEST_DATA_DIR="${PROJECT_SOURCE_DIR}/test/data")
@@ -537,6 +662,7 @@ add_feature_info(WITH_SLZ WITH_SLZ "Add libslz codec benchmarks")
 add_feature_info(WITH_CHROMIUM_ZLIB WITH_CHROMIUM_ZLIB "Add Chromium zlib codec benchmarks")
 add_feature_info(WITH_MADLER_ZLIB WITH_MADLER_ZLIB "Add madler zlib codec benchmarks")
 add_feature_info(WITH_ZLIB_RS WITH_ZLIB_RS "Add zlib-rs codec benchmarks")
+add_feature_info(WITH_RATTLE_VARIANTS WITH_RATTLE_VARIANTS "Add Rattle codec benchmarks")
 add_feature_info(ZLIBNG_SOURCE_DIR ZLIBNG_SOURCE_DIR "Benchmark a local zlib-ng checkout instead of the pinned release")
 
 feature_summary(WHAT ALL INCLUDE_QUIET_PACKAGES)

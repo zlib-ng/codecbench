@@ -1,0 +1,28 @@
+// Copyright (C) 2026 Nathan Moinvaziri
+// For conditions of distribution and use, see copyright notice in zlib.h
+
+//! C exports of the raw deflate and inflate in examples/zlib, for codecbench's Rattle backend.
+//! The variant comes from `--define=variant=NAME`, as for the example's own driver.
+
+use std::alloc::Heap;
+
+#[global_allocator]
+static HEAP: Heap = Heap;
+
+/// Compresses `data` at `level` into `out`, or returns 0 when `out` is shorter than the stored size.
+#[unsafe(no_mangle)]
+pub extern "C" fn rattle_deflate(data: &[u8], level: u8, out: &mut [u8]) -> usize {
+    if out.len() < data.len() + 5 * (data.len() / 65535 + 1) {
+        return 0;
+    }
+    codec::deflate(data, level, out)
+}
+
+/// Decompresses `input` into `out`, and returns the bytes written, or 0 on an error.
+#[unsafe(no_mangle)]
+pub extern "C" fn rattle_inflate(input: &[u8], out: &mut [u8]) -> usize {
+    match codec::inflate(input, out) {
+        Ok((written, _)) => written,
+        Err(_) => 0,
+    }
+}

@@ -21,6 +21,7 @@ streams, and all output is verified against the original data.
 | `codecbench_miniz`         | [miniz]                     | `WITH_MINIZ`        |                 |
 | `codecbench_libcompression`| [libcompression]            | `WITH_LIBCOMPRESSION`| macOS          |
 | `codecbench_zstd`          | [zstd] (format context)     | `WITH_ZSTD`         |                 |
+| `codecbench_rattle_<variant>` | [Rattle]'s verified zlib | `WITH_RATTLE_VARIANTS` (off) | x86-64 Linux, bazel |
 
 [zlib-ng]: https://github.com/zlib-ng/zlib-ng
 [libdeflate]: https://github.com/ebiggers/libdeflate
@@ -32,6 +33,7 @@ streams, and all output is verified against the original data.
 [miniz]: https://github.com/richgel999/miniz
 [libcompression]: https://developer.apple.com/documentation/compression
 [zstd]: https://github.com/facebook/zstd
+[Rattle]: https://github.com/anthropics/rattle/tree/main/rattle/examples/zlib
 
 ## Building
 
@@ -74,6 +76,27 @@ thermal throttling.
 build/codecbench_zlibng --benchmark_out=zlibng.json --benchmark_out_format=json
 build/codecbench_libdeflate --benchmark_out=libdeflate.json --benchmark_out_format=json
 scripts/compare_runs.py zlibng.json libdeflate.json
+```
+
+## Rattle
+
+`WITH_RATTLE_VARIANTS` adds one executable per variant of the verified zlib in
+Rattle's `examples/zlib`. `ON` builds every variant the build machine can run:
+`faster`, `lean-zip`, and `assembly` on processors with AVX-512 VBMI2, VNNI and
+VPOPCNTDQ. A list such as `faster;lean-zip` builds those, and an `assembly`
+listed on a machine that can't run it builds without its round-trip check.
+`rattle/src/lib.rt` exports the variant's raw deflate and inflate to C, and
+`scripts/rattle_kit.sh` builds them with bazel, checks a round trip, and copies
+out what the image links. Rattle's linker then joins the variant's code to the
+image, and only the joined `codecbench_rattle_<variant>` runs.
+
+Rattle builds only on x86-64 Linux with AVX2, and its compiler bootstraps in
+4 to 6 hours with 32 GiB of memory. Point `RATTLE_SOURCE_DIR` at a checkout
+whose compiler is built to skip that:
+
+```sh
+cmake -B build -D WITH_RATTLE_VARIANTS=ON -D RATTLE_SOURCE_DIR=~/Source/rattle
+cmake --build build -j
 ```
 
 ## Benchmarking a local zlib-ng
