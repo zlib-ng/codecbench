@@ -161,6 +161,9 @@ if(WITH_ISAL)
         if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang|LCC")
             target_compile_options(isal PRIVATE $<$<COMPILE_LANGUAGE:C>:-w>)
         endif()
+
+        # zlib-ng exports a function of the same name on ARM
+        target_compile_definitions(isal PRIVATE adler32_neon=isal_adler32_neon)
     endif()
     codec_git_version("${isal_SOURCE_DIR}" "${ISAL_TAG}" ISAL_VERSION)
 endif()
