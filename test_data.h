@@ -6,6 +6,8 @@
 #ifndef TEST_DATA_H
 #define TEST_DATA_H
 
+#include "test_data_logfile.h"
+
 static inline size_t append_raw(uint8_t *dest, size_t size, const void *src, size_t len) {
     if (len > size) len = size;
     if (len == 0)
@@ -447,6 +449,22 @@ static inline uint8_t *gen_records_data(size_t bufsize) {
     return buf;
 }
 
+/* A real dnf5 log, repeated to fill the buffer. Timestamps, pids and librepo
+   prefixes recur on every line, so deflate emits long matches at line-to-line
+   distances broken up by short literal runs, the stream shape most logfiles
+   have. The fixture is 85 KiB, so a 128 KiB input holds one copy and a
+   partial second one beyond the window. */
+static inline uint8_t *gen_logfile_data(size_t bufsize) {
+    uint8_t *buf = (uint8_t *)malloc(bufsize);
+    if (buf == NULL)
+        return NULL;
+    size_t src_len = strlen(logfile_data);
+    size_t total = 0;
+    while (total < bufsize && src_len > 0)
+        total += append_raw(buf + total, bufsize - total, logfile_data, src_len);
+    return buf;
+}
+
 /* Strictly periodic bytes with period dist. Deflate emits back-to-back
    maximum-length matches at exactly that distance, so each distance
    isolates one arm of the inflate copy dispatch and one hash-insertion
@@ -480,6 +498,7 @@ enum test_data_type {
     TEST_DATA_RUNS,             /* byte runs, dist=1 matches and RLE */
     TEST_DATA_FAR_MATCH,        /* matches at distances spread across the window */
     TEST_DATA_RECORDS,          /* dense short matches at a fixed record stride */
+    TEST_DATA_LOGFILE,          /* real dnf5 log, long matches at line distances */
     TEST_DATA_DIST,             /* periodic input, one benchmark per match distance */
     TEST_DATA_COUNT
 };
@@ -498,6 +517,7 @@ static inline const char *test_data_type_name(int data_type) {
         case TEST_DATA_RUNS:           return "runs";
         case TEST_DATA_FAR_MATCH:      return "far_match";
         case TEST_DATA_RECORDS:        return "records";
+        case TEST_DATA_LOGFILE:        return "logfile";
         case TEST_DATA_DIST:           return "dist";
     }
     return NULL;
@@ -517,6 +537,7 @@ static inline uint8_t *gen_test_data(enum test_data_type data_type, size_t bufsi
         case TEST_DATA_RUNS:           return gen_runs_data(bufsize);
         case TEST_DATA_FAR_MATCH:      return gen_far_match_data(bufsize);
         case TEST_DATA_RECORDS:        return gen_records_data(bufsize);
+        case TEST_DATA_LOGFILE:        return gen_logfile_data(bufsize);
         case TEST_DATA_DIST:           break; /* registered with an explicit distance */
         case TEST_DATA_COUNT:          break;
     }
