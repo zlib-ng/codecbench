@@ -92,7 +92,8 @@ def load(path):
             out[rn] = b
     context = d.get("context", {})
     executable = context.get("executable", path)
-    name = os.path.basename(executable)
+    # A run from Windows keeps its backslashes when graphed elsewhere
+    name = re.split(r"[\\/]", executable)[-1]
     if name.startswith("codecbench_"):
         name = name[len("codecbench_"):]
     if name.endswith(".exe"):
