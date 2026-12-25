@@ -146,6 +146,24 @@ inputs, from the same counters.
 scripts/compare_inputs.py base.json head.json --levels 2-6 -o inputs.svg
 ```
 
+`scripts/compare_sizes.py` compares the compressed size of two libraries, or two
+versions of one, at the same levels. It draws the average size per level over a
+table of the change per input.
+
+```sh
+scripts/compare_sizes.py madler_zlib.json zlibng.json --names "zlib,zlib-ng" -o sizes.svg
+```
+
+`scripts/compare_machines.py` charts the time change between two builds on several
+machines, a column each. Every machine has a directory with a JSON per round and
+build, named to end in the build. It leaves a change unconfirmed when the rounds don't
+separate the builds, so give it at least 8 rounds of each.
+
+```sh
+scripts/compare_machines.py runs/desktop runs/laptop --base 2.3.3 --head 2.4.0 \
+    --names "Desktop,Laptop" -o machines.svg
+```
+
 ## Results
 
 All arm64 backends on silesia.tar, with zstd as format context, macOS on an Apple M5:

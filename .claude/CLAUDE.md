@@ -107,6 +107,17 @@
   and writes `.pr-bench/lm-<rev>.json`. Measure each side twice with `-o` and join the
   passes with commas, two processes of one binary differ by up to 4% on these rows.
 
+- For the compressed size of two libraries at the same levels, `scripts/compare_sizes.py
+  base.json head.json -o <file>.svg` draws the average per level above the change per
+  input. Sizes are deterministic, one machine and a `--benchmark_min_time=0.05s` run are
+  enough.
+- For one A/B across several machines, `scripts/compare_machines.py <dir>... --base <name>
+  --head <name> -o <file>.svg` draws a column per machine from a directory of
+  `<round>-<build>.json` files each. Alternate the builds between rounds and run at least
+  8 of each, with 5 noise passes as a confirmed change of 1% or more about 6% of the time.
+- `scripts/data_graphs.py` is vendored from the speedy-gonzales graph-data skill. Change it
+  there first and copy it back unchanged.
+
 ### Presenting Results
 
 - Always show performance changes as percentage (e.g. -18.4%), not as
