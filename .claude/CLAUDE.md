@@ -114,6 +114,10 @@
   base.json head.json -o <file>.svg` draws the average per level above the change per
   input. Sizes are deterministic, one machine and a `--benchmark_min_time=0.05s` run are
   enough.
+- For several codecs against one, `scripts/compare_codecs.py base.json head.json <other.json>...
+  -o <file>.svg` draws a dot per codec and input beside the times, for inflate or with
+  `--level <l>` for deflate time and size. Quote a pattern such as `'runs/*-zlibng.json'` to
+  take the fastest of several rounds.
 - For one A/B across several machines, `scripts/compare_machines.py <dir>... --base <name>
   --head <name> -o <file>.svg` draws a column per machine from a directory of
   `<round>-<build>.json` files each. Alternate the builds between rounds and run at least
