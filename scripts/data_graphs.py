@@ -448,6 +448,137 @@ def axes(svg, x, y, w, h, xaxis, yaxis, xlabel, ylabel, xfmt=str, yfmt=str):
     return xmap, ymap
 
 
+DOT_ROW = 28
+
+
+def dot_axis(ratios, p0, p1):
+    """Scale and ticks for values relative to the baseline, log once they span more than 10x."""
+    lo, hi = min(ratios + [1.0]), max(ratios + [1.0])
+    if lo > 0 and hi / lo > 10:
+        pad = (hi / lo) ** 0.05
+        axis = Axis(lo / pad, hi * pad, p0, p1, log=True)
+        ticks = axis.ticks()
+    else:
+        pad = (hi - lo) * 0.06 or 0.01
+        axis = Axis(lo - pad, hi + pad, p0, p1)
+        ticks = [1 + t / 100 for t in nice_ticks((axis.lo - 1) * 100, (axis.hi - 1) * 100, 10)]
+    return axis, ticks
+
+
+def dot_table(svg, x, y, w, rows, tools, base, head, measure, fmt, lower_better=True,
+              better="faster", total=("All", sum)):
+    """Each tool's change against base as a dot, one row per input, beside a table of the values.
+
+    rows are (label, {tool: value}). Give a tool without a value a text such as "failed", which
+    the table shows in its place. tools are (name, detail) in series order, base among them, the
+    detail being a version or similar. head is the tool the graph is about: a line joins its dot
+    to base, and the last column is its change. measure names the quantity ("decompression time")
+    and fmt formats one value.
+
+    total is (label, function) for a first row over the inputs every tool has a value for, whose
+    label counts them when some are left out. Use max as the function for a peak. Pass total=None
+    for values that can't be combined, such as throughput.
+
+    Draws its own axis, better arrow and legend, the legend being the table's headings. Returns
+    the bottom and the rows as drawn, total included, for the table on stdout.
+    """
+    names = [n for n, _ in tools]
+    if base not in names or head not in names or head == base:
+        raise ValueError("base and head have to be two of the tools")
+    if len(names) - 1 > len(SERIES):
+        raise ValueError("more tools than colors, split the graph")
+    color = dict(zip((n for n in names if n != base), SERIES))
+    rows = [(label, {n: v.get(n, "no data") for n in names}) for label, v in rows]
+    full = [v for _, v in rows if not any(isinstance(v[n], str) for n in names)]
+    has_total = total is not None and len(full) > 1
+    if has_total:
+        count = f"{len(full)} of {len(rows)}" if len(full) < len(rows) else f"{len(full)}"
+        rows = [(f"{total[0]} {count}", {n: total[1](v[n] for v in full) for n in names})] + rows
+
+    def show(v):
+        return v if isinstance(v, str) else fmt(v)
+
+    def ratio(v, n):
+        return None if isinstance(v[n], str) or isinstance(v[base], str) or not v[base] else (
+            v[n] / v[base])
+
+    label_w = max(text_width(label, 12) for label, _ in rows) + 24
+    widths = [max([text_width(n, 11) + 20, text_width(detail, 10)] +
+                  [text_width(show(v[n]), 11) for _, v in rows]) + 14 for n, detail in tools]
+    change_w = max([text_width(head, 11), text_width(f"vs {base}", 10)] +
+                   [text_width(pct(v[head], v[base]), 11) for _, v in rows
+                    if ratio(v, head) is not None]) + 18
+    px0, px1 = x + label_w, x + w - sum(widths) - change_w - 14
+    if px1 - px0 < 160:
+        raise ValueError(f"no room for the dots, make w at least {w + 160 - (px1 - px0):.0f}")
+
+    drawn = [q for _, v in rows for n in names if (q := ratio(v, n)) is not None]
+    axis, ticks = dot_axis(drawn, px0, px1)
+    # Swapped coordinates, so that dodge_markers moves dots that touch up and down
+    spots = dodge_markers(
+        {i: {k: (0.0, axis(q)) for k, (_, v) in enumerate(rows) if (q := ratio(v, n)) is not None}
+         for i, n in enumerate(names) if n != base}, step=6.0, tol=12.0)
+    row_h = max([DOT_ROW] + [2 * dy + 16 for p in spots.values() for dy, _ in p.values()])
+    top, bottom = y + 34, y + 44 + row_h * len(rows)
+    base_x = axis(1)
+    taken = [(base_x, text_width(base, 11))]
+    for t in ticks:
+        text = f"{(t - 1) * 100:+.6g}%"
+        tw = text_width(text, 11)
+        if all(abs(axis(t) - tx) > (tw + ow) / 2 + 8 for tx, ow in taken):
+            taken.append((axis(t), tw))
+            svg.line(axis(t), top, axis(t), bottom, GRID)
+            svg.text(axis(t), bottom + 15, text, size=11, anchor="middle", tabular=True)
+    svg.line(base_x, top, base_x, bottom, INK_SOFT)
+    svg.text(base_x, bottom + 15, base, size=11, fill=INK, anchor="middle")
+    svg.text((px0 + px1) / 2, bottom + 34, f"change in {measure} against {base}, "
+             f"{'lower' if lower_better else 'higher'} is better"
+             f"{', log scale' if axis.log else ''}", size=12, fill=INK, anchor="middle")
+    if lower_better:
+        better_arrow(svg, px0 + 70, top - 8, px0, top - 8, label=better)
+    else:
+        better_arrow(svg, px1 - 70, top - 8, px1, top - 8, label=better)
+
+    rights = []
+    for width in widths:
+        rights.append((rights[-1] if rights else px1 + 14) + width)
+    for (n, detail), cx in zip(tools, rights):
+        mark, fill = ("|", INK_SOFT) if n == base else ("\u25cf", color[n])
+        svg.add(f'<text x="{cx:.1f}" y="{y + 6:.1f}" font-size="11" text-anchor="end">'
+                f'<tspan font-size="14" fill="{fill}">{mark}</tspan>'
+                f'<tspan dx="4" fill="{INK}" font-weight="{"bold" if n == head else "normal"}">'
+                f'{esc(n)}</tspan></text>')
+        svg.text(cx, y + 20, detail, size=10, anchor="end")
+    svg.text(x + w, y + 6, head, size=11, fill=INK, anchor="end", weight="bold")
+    svg.text(x + w, y + 20, f"vs {base}", size=10, anchor="end")
+
+    for k, (label, v) in enumerate(rows):
+        cy = top + 5 + row_h * (k + 0.5)
+        weight = "bold" if has_total and k == 0 else "normal"
+        svg.text(px0 - 12, cy + 4, label, size=12, fill=INK, anchor="end", weight=weight)
+        if has_total and k == 0:
+            svg.line(x, cy + row_h / 2, x + w, cy + row_h / 2, GRID)
+        if ratio(v, base) is None:
+            note = "no comparison"
+            fits = base_x + 8 + text_width(note, 10) < px1
+            svg.text(base_x + (8 if fits else -8), cy + 4, note, size=10,
+                     anchor="start" if fits else "end")
+        for cx, n in zip(rights, names):
+            svg.text(cx, cy + 4, show(v[n]), size=11, fill=INK if n == head else INK_SOFT,
+                     anchor="end", weight=weight, tabular=True)
+        if (q := ratio(v, head)) is not None:
+            svg.add(f'<line x1="{base_x:.1f}" y1="{cy:.1f}" x2="{axis(q):.1f}" '
+                    f'y2="{cy:.1f}" stroke="{color[head]}" stroke-width="3" '
+                    f'stroke-opacity="0.35"/>')
+            svg.text(x + w, cy + 4, pct(v[head], v[base]), size=11, fill=INK, anchor="end",
+                     weight="bold", tabular=True)
+        # Top to bottom, so that each dot covers only part of the one before
+        for (dy, sx), n in sorted((p[k], names[i]) for i, p in spots.items() if k in p):
+            marker(svg, "circle", sx, cy + dy, color[n], f"{label}, {n}: {show(v[n])}, {base} "
+                   f"{show(v[base])}, {pct(v[n], v[base])}")
+    return bottom + 40, rows
+
+
 def callout(svg, x, y, label, dx=24, dy=-24):
     """Mark a point of interest: a ring around it and a leader to a label.
 
@@ -536,22 +667,25 @@ def host_specs():
     return ""
 
 
-def footnote(svg, sources, machine, warnings, body_bottom, repo_url=None):
+def footnote(svg, sources, machine, warnings, body_bottom, repo_url=None, command=None):
     """Source, machine, warning, and repository lines below the body, returns the height.
 
     sources are short "name version" strings for each series' origin. They wrap to
     the chart's width, and the repository link takes its own line when it needs one.
+    command is what a reader runs to get the data again, on a line of its own.
     """
     room = svg.w - 32
     link = repo_url.removeprefix("https://") if repo_url else ""
     link_room = text_width(link, 10) + 16 if link else 0
+    chars = int(room / text_width(" ", 10))
     lines = ["  ·  ".join(sources + ([machine] if machine else []))]
-    if text_width(lines[0], 10) + link_room > room:
-        chars = int(room / text_width(" ", 10))
+    if text_width(lines[0], 10) + (0 if command else link_room) > room:
         lines = [line.strip(" ·") for part in ("  ·  ".join(sources), machine) if part
                  for line in textwrap.wrap(part, chars)] or [""]
-        if text_width(lines[-1], 10) + link_room > room:
-            lines.append("")
+    if command:
+        lines += textwrap.wrap(f"reproduce: {command}", chars, break_on_hyphens=False)
+    if text_width(lines[-1], 10) + link_room > room:
+        lines.append("")
     height = body_bottom + 28 + 14 * (len(lines) - 1) + (16 if warnings else 0)
     y = height - 12 - 14 * (len(lines) - 1)
     for k, line in enumerate(lines):
