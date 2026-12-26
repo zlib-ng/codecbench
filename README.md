@@ -177,6 +177,17 @@ table of the change per input.
 scripts/compare_sizes.py madler_zlib.json zlibng.json --names "zlib,zlib-ng" -o sizes.svg
 ```
 
+`scripts/compare_codecs.py` compares several codecs with the first one, a row per input
+with a dot per codec beside the times. It charts inflate, or with `--level` deflate at
+one level with the compressed size below it. A quoted pattern takes the fastest of
+several rounds of a codec.
+
+```sh
+scripts/compare_codecs.py madler_zlib.json zlibng.json libdeflate.json zlib_rs.json \
+    --names "zlib,zlib-ng,libdeflate,zlib-rs" -o inflate.svg
+scripts/compare_codecs.py 'runs/*-madler_zlib.json' 'runs/*-zlibng.json' --level 6
+```
+
 `scripts/compare_machines.py` charts the time change between two builds on several
 machines, a column each. Every machine has a directory with a JSON per round and
 build, named to end in the build. It leaves a change unconfirmed when the rounds don't
