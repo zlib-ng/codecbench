@@ -1105,13 +1105,14 @@ def render(names, versions, machine, corpus_desc, warnings, points, title, out_p
     # Streaming inflate, output window from small buffers to the whole stream
     ck_sizes = sorted(set().union(*(set(p["chunked"]) for p in points)))
     if ck_sizes:
-        ktop = wtop
+        ktop = wtop if wb_keys else body_bottom + 66
+        kleft = 561 if wb_keys else 78
         kfw, kfh = 459, 170
-        svg.text(561, ktop - 18, "inflate speed by output window", size=12, fill=INK)
+        svg.text(kleft, ktop - 18, "inflate speed by output window", size=12, fill=INK)
         kx_slots = [float(v) for v in ck_sizes] + [0.0]  # 0 = whole buffer
 
         def kx(j, n=len(kx_slots)):
-            return 561 + (j + 0.5) / n * kfw
+            return kleft + (j + 0.5) / n * kfw
 
         kvals = [v["speed"] for p in points for v in p["chunked"].values()]
         kvals += [p["inflate"]["speed"] for p in points if p["inflate"]]
@@ -1123,13 +1124,13 @@ def render(names, versions, machine, corpus_desc, warnings, points, title, out_p
 
         for v in nice_log_ticks(klo, khi):
             yy = ky(v)
-            svg.line(561, yy, 561 + kfw, yy, GRID)
-            svg.text(561 + kfw - 4, yy - 3, fmt_speed(v), size=8, anchor="end")
-        svg.line(561, ktop + kfh, 561 + kfw, ktop + kfh, INK_SOFT)
+            svg.line(kleft, yy, kleft + kfw, yy, GRID)
+            svg.text(kleft + kfw - 4, yy - 3, fmt_speed(v), size=8, anchor="end")
+        svg.line(kleft, ktop + kfh, kleft + kfw, ktop + kfh, INK_SOFT)
         for j, sz in enumerate(ck_sizes):
             svg.text(kx(j), ktop + kfh + 14, fmt_bytes(int(sz)), size=9, anchor="middle")
         svg.text(kx(len(ck_sizes)), ktop + kfh + 14, "whole", size=9, anchor="middle")
-        svg.text(561 + kfw / 2, ktop + kfh + 28, "output window", size=10, anchor="middle")
+        svg.text(kleft + kfw / 2, ktop + kfh + 28, "output window", size=10, anchor="middle")
 
         for i, p in enumerate(points):
             pts = [(j, p["chunked"][sz]["speed"], p["chunked"][sz]["cv"])
@@ -1151,7 +1152,8 @@ def render(names, versions, machine, corpus_desc, warnings, points, title, out_p
                 svg.add(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" '
                         f'fill="{SERIES[i]}" stroke="{SURFACE}" stroke-width="1.5">'
                         f'<title>{esc(tip)}</title></circle>')
-        better_arrow(svg, 561 + kfw + 18, ktop + 92, 561 + kfw + 18, ktop + 30)
+        better_arrow(svg, kleft + kfw + 18, ktop + 92, kleft + kfw + 18, ktop + 30)
+        body_bottom = ktop + kfh + 44
 
 
 
