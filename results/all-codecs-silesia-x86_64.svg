@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="4288" viewBox="0 0 1080 4288" font-family="system-ui, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="3926" viewBox="0 0 1080 3926" font-family="system-ui, sans-serif">
 <style>@media (prefers-color-scheme: dark){[fill="#fcfcfb"]{fill:#201f1d}[stroke="#fcfcfb"]{stroke:#201f1d}[fill="#0b0b0b"]{fill:#e8e6e3}[stroke="#0b0b0b"]{stroke:#e8e6e3}[fill="#52514e"]{fill:#a8a49d}[stroke="#52514e"]{stroke:#a8a49d}[fill="#e7e6e2"]{fill:#343230}[stroke="#e7e6e2"]{stroke:#343230}[fill="#c98500"]{fill:#d69a2d}[stroke="#c98500"]{stroke:#d69a2d}[fill="#eb6834"]{fill:#dd5c26}[stroke="#eb6834"]{stroke:#dd5c26}[fill="#eda100"]{fill:#c08800}[stroke="#eda100"]{stroke:#c08800}[fill="#e87ba4"]{fill:#d1678f}[stroke="#e87ba4"]{stroke:#d1678f}[fill="#4a3aa7"]{fill:#7263cf}[stroke="#4a3aa7"]{stroke:#7263cf}[fill="#a6339a"]{fill:#c257b5}[stroke="#a6339a"]{stroke:#c257b5}[fill="#7a7668"]{fill:#948e82}[stroke="#7a7668"]{stroke:#948e82}}</style>
-<rect width="1080" height="4288" fill="#fcfcfb"/>
+<rect width="1080" height="3926" fill="#fcfcfb"/>
 <text x="16.0" y="28.0" font-size="15" fill="#0b0b0b" text-anchor="start" font-weight="bold">zlibng vs 7 other codecs</text>
 <text x="1064.0" y="52.0" font-size="12" fill="#0b0b0b" text-anchor="end" font-weight="normal">slz</text>
 <circle cx="1030.4" cy="48" r="5" fill="#e34948"/>
@@ -3080,101 +3080,9 @@
 <circle cx="879.5" cy="3755.1" r="3" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>zlibng level:7 - symbols per KiB of output 247</title></circle>
 <circle cx="906.6" cy="3755.2" r="3" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>zlibng level:8 - symbols per KiB of output 247</title></circle>
 <circle cx="936.2" cy="3818.9" r="3" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"><title>zlibng level:9 - symbols per KiB of output 210</title></circle>
-<text x="78.0" y="3906.0" font-size="12" fill="#0b0b0b" text-anchor="start" font-weight="normal">inflate output bytes by copy dispatch arm, level 9 stream</text>
-<text x="1020.0" y="3906.0" font-size="9" fill="#0b0b0b" text-anchor="end" font-weight="normal">dist 1</text>
-<circle cx="978.8" cy="3902" r="4" fill="#1baf7a"/>
-<text x="964.8" y="3906.0" font-size="9" fill="#0b0b0b" text-anchor="end" font-weight="normal">other dist&lt;16</text>
-<circle cx="887.2" cy="3902" r="4" fill="#e87ba4"/>
-<text x="873.2" y="3906.0" font-size="9" fill="#0b0b0b" text-anchor="end" font-weight="normal">dist 2/4/8/16</text>
-<circle cx="795.6" cy="3902" r="4" fill="#eda100"/>
-<text x="781.6" y="3906.0" font-size="9" fill="#0b0b0b" text-anchor="end" font-weight="normal">dist 17-32</text>
-<circle cx="719.6" cy="3902" r="4" fill="#eb6834"/>
-<text x="705.6" y="3906.0" font-size="9" fill="#0b0b0b" text-anchor="end" font-weight="normal">dist 33-64</text>
-<circle cx="643.6" cy="3902" r="4" fill="#4a3aa7"/>
-<text x="629.6" y="3906.0" font-size="9" fill="#0b0b0b" text-anchor="end" font-weight="normal">copy dist&gt;=len or &gt;64</text>
-<circle cx="510.4" cy="3902" r="4" fill="#2a78d6"/>
-<text x="496.4" y="3906.0" font-size="9" fill="#0b0b0b" text-anchor="end" font-weight="normal">literals</text>
-<circle cx="444.8" cy="3902" r="4" fill="#7a7668"/>
-<text x="78.0" y="3937.0" font-size="9" fill="#52514e" text-anchor="start" font-weight="normal">dickens</text>
-<rect x="168.0" y="3926" width="43.4" height="16" rx="1.5" fill="#7a7668"><title>silesia/dickens - literals: 5.2% of output bytes</title></rect>
-<text x="190.2" y="3937.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">5%</text>
-<rect x="212.4" y="3926" width="806.3" height="16" rx="1.5" fill="#2a78d6"><title>silesia/dickens - copy dist&gt;=len or &gt;64: 94.8% of output bytes</title></rect>
-<text x="616.1" y="3937.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">95%</text>
-<text x="78.0" y="3959.0" font-size="9" fill="#52514e" text-anchor="start" font-weight="normal">mozilla</text>
-<rect x="168.0" y="3948" width="154.2" height="16" rx="1.5" fill="#7a7668"><title>silesia/mozilla - literals: 18.2% of output bytes</title></rect>
-<text x="245.6" y="3959.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">18%</text>
-<rect x="323.2" y="3948" width="669.8" height="16" rx="1.5" fill="#2a78d6"><title>silesia/mozilla - copy dist&gt;=len or &gt;64: 78.7% of output bytes</title></rect>
-<text x="658.6" y="3959.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">79%</text>
-<rect x="994.2" y="3948" width="0.5" height="16" rx="1.5" fill="#eb6834"><title>silesia/mozilla - dist 17-32: 0.1% of output bytes</title></rect>
-<rect x="994.8" y="3948" width="1.3" height="16" rx="1.5" fill="#eda100"><title>silesia/mozilla - dist 2/4/8/16: 0.3% of output bytes</title></rect>
-<rect x="997.4" y="3948" width="21.6" height="16" rx="1.5" fill="#1baf7a"><title>silesia/mozilla - dist 1: 2.7% of output bytes</title></rect>
-<text x="78.0" y="3981.0" font-size="9" fill="#52514e" text-anchor="start" font-weight="normal">mr</text>
-<rect x="168.0" y="3970" width="83.3" height="16" rx="1.5" fill="#7a7668"><title>silesia/mr - literals: 9.9% of output bytes</title></rect>
-<text x="210.1" y="3981.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">10%</text>
-<rect x="252.3" y="3970" width="660.5" height="16" rx="1.5" fill="#2a78d6"><title>silesia/mr - copy dist&gt;=len or &gt;64: 77.6% of output bytes</title></rect>
-<text x="583.0" y="3981.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">78%</text>
-<rect x="913.8" y="3970" width="1.2" height="16" rx="1.5" fill="#eda100"><title>silesia/mr - dist 2/4/8/16: 0.3% of output bytes</title></rect>
-<rect x="916.2" y="3970" width="102.8" height="16" rx="1.5" fill="#1baf7a"><title>silesia/mr - dist 1: 12.2% of output bytes</title></rect>
-<text x="968.1" y="3981.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">12%</text>
-<text x="78.0" y="4003.0" font-size="9" fill="#52514e" text-anchor="start" font-weight="normal">nci</text>
-<rect x="168.0" y="3992" width="17.4" height="16" rx="1.5" fill="#7a7668"><title>silesia/nci - literals: 2.2% of output bytes</title></rect>
-<rect x="186.4" y="3992" width="832.2" height="16" rx="1.5" fill="#2a78d6"><title>silesia/nci - copy dist&gt;=len or &gt;64: 97.8% of output bytes</title></rect>
-<text x="603.0" y="4003.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">98%</text>
-<text x="78.0" y="4025.0" font-size="9" fill="#52514e" text-anchor="start" font-weight="normal">ooffice</text>
-<rect x="168.0" y="4014" width="171.9" height="16" rx="1.5" fill="#7a7668"><title>silesia/ooffice - literals: 20.3% of output bytes</title></rect>
-<text x="254.5" y="4025.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">20%</text>
-<rect x="340.9" y="4014" width="667.1" height="16" rx="1.5" fill="#2a78d6"><title>silesia/ooffice - copy dist&gt;=len or &gt;64: 78.4% of output bytes</title></rect>
-<text x="675.0" y="4025.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">78%</text>
-<rect x="1009.7" y="4014" width="2.1" height="16" rx="1.5" fill="#eda100"><title>silesia/ooffice - dist 2/4/8/16: 0.4% of output bytes</title></rect>
-<rect x="1013.2" y="4014" width="5.8" height="16" rx="1.5" fill="#1baf7a"><title>silesia/ooffice - dist 1: 0.8% of output bytes</title></rect>
-<text x="78.0" y="4047.0" font-size="9" fill="#52514e" text-anchor="start" font-weight="normal">osdb</text>
-<rect x="168.0" y="4036" width="154.8" height="16" rx="1.5" fill="#7a7668"><title>silesia/osdb - literals: 18.3% of output bytes</title></rect>
-<text x="245.9" y="4047.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">18%</text>
-<rect x="323.8" y="4036" width="695.1" height="16" rx="1.5" fill="#2a78d6"><title>silesia/osdb - copy dist&gt;=len or &gt;64: 81.7% of output bytes</title></rect>
-<text x="671.9" y="4047.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">82%</text>
-<text x="78.0" y="4069.0" font-size="9" fill="#52514e" text-anchor="start" font-weight="normal">reymont</text>
-<rect x="168.0" y="4058" width="43.7" height="16" rx="1.5" fill="#7a7668"><title>silesia/reymont - literals: 5.2% of output bytes</title></rect>
-<text x="190.4" y="4069.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">5%</text>
-<rect x="212.7" y="4058" width="806.1" height="16" rx="1.5" fill="#2a78d6"><title>silesia/reymont - copy dist&gt;=len or &gt;64: 94.7% of output bytes</title></rect>
-<text x="616.2" y="4069.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">95%</text>
-<text x="78.0" y="4091.0" font-size="9" fill="#52514e" text-anchor="start" font-weight="normal">samba</text>
-<rect x="168.0" y="4080" width="83.7" height="16" rx="1.5" fill="#7a7668"><title>silesia/samba - literals: 9.9% of output bytes</title></rect>
-<text x="210.4" y="4091.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">10%</text>
-<rect x="252.7" y="4080" width="759.3" height="16" rx="1.5" fill="#2a78d6"><title>silesia/samba - copy dist&gt;=len or &gt;64: 89.2% of output bytes</title></rect>
-<text x="632.8" y="4091.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">89%</text>
-<rect x="1013.5" y="4080" width="5.5" height="16" rx="1.5" fill="#1baf7a"><title>silesia/samba - dist 1: 0.8% of output bytes</title></rect>
-<text x="78.0" y="4113.0" font-size="9" fill="#52514e" text-anchor="start" font-weight="normal">sao</text>
-<rect x="168.0" y="4102" width="399.5" height="16" rx="1.5" fill="#7a7668"><title>silesia/sao - literals: 47.0% of output bytes</title></rect>
-<text x="368.2" y="4113.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">47%</text>
-<rect x="568.5" y="4102" width="450.5" height="16" rx="1.5" fill="#2a78d6"><title>silesia/sao - copy dist&gt;=len or &gt;64: 53.0% of output bytes</title></rect>
-<text x="794.2" y="4113.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">53%</text>
-<text x="78.0" y="4135.0" font-size="9" fill="#52514e" text-anchor="start" font-weight="normal">webster</text>
-<rect x="168.0" y="4124" width="41.2" height="16" rx="1.5" fill="#7a7668"><title>silesia/webster - literals: 5.0% of output bytes</title></rect>
-<text x="189.1" y="4135.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">5%</text>
-<rect x="210.2" y="4124" width="808.7" height="16" rx="1.5" fill="#2a78d6"><title>silesia/webster - copy dist&gt;=len or &gt;64: 95.0% of output bytes</title></rect>
-<text x="615.0" y="4135.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">95%</text>
-<text x="78.0" y="4157.0" font-size="9" fill="#52514e" text-anchor="start" font-weight="normal">x-ray</text>
-<rect x="168.0" y="4146" width="193.4" height="16" rx="1.5" fill="#7a7668"><title>silesia/x-ray - literals: 22.8% of output bytes</title></rect>
-<text x="265.2" y="4157.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">23%</text>
-<rect x="362.4" y="4146" width="651.2" height="16" rx="1.5" fill="#2a78d6"><title>silesia/x-ray - copy dist&gt;=len or &gt;64: 76.5% of output bytes</title></rect>
-<text x="688.5" y="4157.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">77%</text>
-<rect x="1014.6" y="4146" width="4.3" height="16" rx="1.5" fill="#eda100"><title>silesia/x-ray - dist 2/4/8/16: 0.6% of output bytes</title></rect>
-<text x="78.0" y="4179.0" font-size="9" fill="#52514e" text-anchor="start" font-weight="normal">xml</text>
-<rect x="168.0" y="4168" width="22.2" height="16" rx="1.5" fill="#7a7668"><title>silesia/xml - literals: 2.7% of output bytes</title></rect>
-<rect x="191.2" y="4168" width="824.4" height="16" rx="1.5" fill="#2a78d6"><title>silesia/xml - copy dist&gt;=len or &gt;64: 96.9% of output bytes</title></rect>
-<text x="603.9" y="4179.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">97%</text>
-<rect x="1017.0" y="4168" width="0.5" height="16" rx="1.5" fill="#e87ba4"><title>silesia/xml - other dist&lt;16: 0.1% of output bytes</title></rect>
-<rect x="1017.5" y="4168" width="1.5" height="16" rx="1.5" fill="#1baf7a"><title>silesia/xml - dist 1: 0.3% of output bytes</title></rect>
-<text x="78.0" y="4201.0" font-size="9" fill="#52514e" text-anchor="start" font-weight="normal">silesia.tar</text>
-<rect x="168.0" y="4190" width="97.7" height="16" rx="1.5" fill="#7a7668"><title>tars/silesia.tar - literals: 11.6% of output bytes</title></rect>
-<text x="217.4" y="4201.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">12%</text>
-<rect x="266.7" y="4190" width="739.5" height="16" rx="1.5" fill="#2a78d6"><title>tars/silesia.tar - copy dist&gt;=len or &gt;64: 86.9% of output bytes</title></rect>
-<text x="637.0" y="4201.0" font-size="8" fill="#ffffff" text-anchor="middle" font-weight="normal">87%</text>
-<rect x="1007.5" y="4190" width="0.5" height="16" rx="1.5" fill="#eda100"><title>tars/silesia.tar - dist 2/4/8/16: 0.1% of output bytes</title></rect>
-<rect x="1008.7" y="4190" width="10.3" height="16" rx="1.5" fill="#1baf7a"><title>tars/silesia.tar - dist 1: 1.3% of output bytes</title></rect>
-<text x="16.0" y="4276.0" font-size="10" fill="#52514e" text-anchor="start" font-weight="normal">11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz, 32 GB, Windows 11 10.0.26200, 8 cpus, NATHAN-LT, 2026-09-07</text>
-<text x="16.0" y="4262.0" font-size="10" fill="#52514e" text-anchor="start" font-weight="normal">zlibng 2.3.1-567-ga77d0847  ·  zlib_rs v0.6.7  ·  madler_zlib v1.3.1  ·  chromium_zlib 285e94b8fa95  ·  libdeflate v1.26  ·  isal v2.32.1-26-gebcec1a  ·  miniz 3.0.2  ·  slz v1.3.0-78-gdf26e4a</text>
-<text x="16.0" y="4246.0" font-size="10" fill="#c98500" text-anchor="start" font-weight="normal">⚠</text>
-<text x="30.0" y="4246.0" font-size="10" fill="#52514e" text-anchor="start" font-weight="normal">benchmarks with cv above 3%: zlibng 15, zlib_rs 7, madler_zlib 11, chromium_zlib 8, libdeflate 13, isal 4, miniz 20, slz 4</text>
-<a href="https://github.com/nmoinvaz/codecbench"><text x="1064" y="4276" font-size="10" fill="#52514e" text-anchor="end" text-decoration="underline">github.com/nmoinvaz/codecbench</text></a>
+<text x="16.0" y="3914.0" font-size="10" fill="#52514e" text-anchor="start" font-weight="normal">11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz, 32 GB, Windows 11 10.0.26200, 8 cpus, NATHAN-LT, 2026-09-07</text>
+<text x="16.0" y="3900.0" font-size="10" fill="#52514e" text-anchor="start" font-weight="normal">zlibng 2.3.1-567-ga77d0847  ·  zlib_rs v0.6.7  ·  madler_zlib v1.3.1  ·  chromium_zlib 285e94b8fa95  ·  libdeflate v1.26  ·  isal v2.32.1-26-gebcec1a  ·  miniz 3.0.2  ·  slz v1.3.0-78-gdf26e4a</text>
+<text x="16.0" y="3884.0" font-size="10" fill="#c98500" text-anchor="start" font-weight="normal">⚠</text>
+<text x="30.0" y="3884.0" font-size="10" fill="#52514e" text-anchor="start" font-weight="normal">benchmarks with cv above 3%: zlibng 15, zlib_rs 7, madler_zlib 11, chromium_zlib 8, libdeflate 13, isal 4, miniz 20, slz 4</text>
+<a href="https://github.com/nmoinvaz/codecbench"><text x="1064" y="3914" font-size="10" fill="#52514e" text-anchor="end" text-decoration="underline">github.com/nmoinvaz/codecbench</text></a>
 </svg>
