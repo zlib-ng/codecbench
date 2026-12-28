@@ -9,7 +9,7 @@ deflate at that level, and a second chart per corpus gives the compressed size, 
 means different work in each codec.
 
 Usage:
-    python3 scripts/compare_codecs.py base.json head.json [other.json ...] [-o out.svg]
+    uv run scripts/compare_codecs.py base.json head.json [other.json ...] [-o out.svg]
         [--level 6] [--names a,b,...] [--filter regex] [--title text]
 
 The first codec is the one the others are measured against, the second is the one the chart
@@ -24,11 +24,11 @@ import re
 import statistics
 import sys
 
+from arriba_charts import INK, Svg, dot_table, fmt_mem, footnote, pct, text_width
 from compare_inputs import order_inputs
 from compare_machines import NOISY_CV, fmt_time
 from compare_runs import to_seconds
 from compare_sizes import SYNTHETIC, group_of, short_name
-from data_graphs import INK, Svg, dot_table, fmt_mem, footnote, pct, text_width
 from graph_runs import NAME_RE, REPO_URL, load, machine_line, run_warnings
 
 PLOT_W = 420

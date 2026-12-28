@@ -122,8 +122,10 @@
   --head <name> -o <file>.svg` draws a column per machine from a directory of
   `<round>-<build>.json` files each. Alternate the builds between rounds and run at least
   8 of each, with 5 noise passes as a confirmed change of 1% or more about 6% of the time.
-- `scripts/data_graphs.py` is vendored from the speedy-gonzales graph-data skill. Change it
-  there first and copy it back unchanged.
+- `compare_sizes.py`, `compare_codecs.py` and `compare_machines.py` draw with the
+  `arriba_charts` package, so run them with `uv run`. Change its drawing code in
+  https://github.com/arriba-tools/charts. Dependabot updates the release that
+  `pyproject.toml` names.
 
 ### Presenting Results
 
