@@ -18,14 +18,6 @@ struct deflate_stats {
     uint64_t match_syms;  /* length/distance pairs */
     uint64_t match_bytes; /* output bytes produced by matches */
     uint64_t blocks;
-    /* Match bytes classified by the copy-dispatch arm zlib-ng's wide
-       inflate fast loop would take, distances one chunk of 16 bytes */
-    uint64_t cp_copy;     /* dist >= len, plain chunk copy */
-    uint64_t cp_d1;       /* dist 1 broadcast */
-    uint64_t cp_bcast;    /* dist 2, 4, 8, 16 broadcast */
-    uint64_t cp_mag;      /* other dist < 16, permuted magazine */
-    uint64_t cp_two;      /* dist 17-32, two-chunk magazine */
-    uint64_t cp_wide;     /* dist 33-64, out-of-line wide magazine */
     /* Bits spent per symbol class, Huffman code plus extra bits. Headers
        cover block headers, tree descriptions and end-of-block codes. */
     uint64_t bits_lit;
@@ -169,20 +161,6 @@ static int dstats_block(struct dstats_state *st, const struct dstats_huff *lit,
             uint64_t mdist = (uint64_t)dstats_dist_base[dsym] + (uint64_t)dextra;
             out->bits_dist += dstats_pos(st) - p1;
             out->dist_hist[dstats_bucket(mdist, dist_edges)]++;
-            if (mdist >= mlen)
-                out->cp_copy += mlen;
-            else if (mdist == 1)
-                out->cp_d1 += mlen;
-            else if (mdist == 2 || mdist == 4 || mdist == 8 || mdist == 16)
-                out->cp_bcast += mlen;
-            else if (mdist < 16)
-                out->cp_mag += mlen;
-            else if (mdist <= 32)
-                out->cp_two += mlen;
-            else if (mdist <= 64)
-                out->cp_wide += mlen;
-            else
-                out->cp_copy += mlen;
         }
     }
 }
