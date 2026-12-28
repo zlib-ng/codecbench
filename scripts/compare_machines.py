@@ -17,7 +17,7 @@ not overlap. Noise separates them by chance in 1 of 6 cells at 5 rounds and 1 of
 clock moves in 15.6 ms steps.
 
 Usage:
-    python3 scripts/compare_machines.py dir [dir ...] --base name --head name
+    uv run scripts/compare_machines.py dir [dir ...] --base name --head name
         [-o out.svg] [--names a,b,group:c,...] [--levels 1-9] [--filter regex]
         [--title text]
 
@@ -30,10 +30,10 @@ import re
 import statistics
 import sys
 
+from arriba_charts import GRID, INK, Svg, footnote, heat_cell, heat_header, heat_key
 from compare_inputs import fmt_size
 from compare_levels import parse_levels
 from compare_runs import to_seconds
-from data_graphs import GRID, INK, Svg, footnote, heat_cell, heat_header, heat_key
 from graph_runs import CHECKSUM_ORDER, REPO_URL, collect, load
 
 # Changes under this many percent are never confirmed

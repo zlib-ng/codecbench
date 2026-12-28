@@ -1,0 +1,11 @@
+[project]
+name = "codecbench-scripts"
+version = "0"
+requires-python = ">=3.9"
+dependencies = ["arriba-charts"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+arriba-charts = { git = "https://github.com/arriba-tools/charts", tag = "1.0.0" }

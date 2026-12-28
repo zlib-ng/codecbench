@@ -11,7 +11,7 @@ Made for comparing two libraries at the same levels. compare_inputs.py puts size
 time for an A/B pair.
 
 Usage:
-    python3 scripts/compare_sizes.py base.json head.json [-o out.svg]
+    uv run scripts/compare_sizes.py base.json head.json [-o out.svg]
         [--names a,b] [--levels 1-9] [--filter regex] [--title text]
 
 Sizes are deterministic, a --benchmark_min_time=0.05s run is enough. The table is also
@@ -23,11 +23,11 @@ import re
 import statistics
 import sys
 
+from arriba_charts import (GRID, HEAT_STEPS, INK, SERIES, Svg, axes, better_hint, dodge_markers,
+                           fmt_pct, footnote, heat_cell, legend, marker, nice_step, text_width)
+from arriba_charts.parts import HEAT_BETTER, HEAT_WORSE
 from compare_inputs import display, input_rows, order_inputs
 from compare_levels import parse_levels
-from data_graphs import (GRID, HEAT_BETTER, HEAT_STEPS, HEAT_WORSE, INK, SERIES, Svg, axes,
-                         better_hint, dodge_markers, fmt_pct, footnote, heat_cell, legend, marker,
-                         nice_step, text_width)
 from graph_runs import REPO_URL, load
 
 FLOOR = 1

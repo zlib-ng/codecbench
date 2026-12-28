@@ -169,12 +169,15 @@ inputs, from the same counters.
 scripts/compare_inputs.py base.json head.json --levels 2-6 -o inputs.svg
 ```
 
+The next three draw with the [arriba_charts](https://github.com/arriba-tools/charts)
+package, which [uv](https://docs.astral.sh/uv/) installs on the first run.
+
 `scripts/compare_sizes.py` compares the compressed size of two libraries, or two
 versions of one, at the same levels. It draws the average size per level over a
 table of the change per input.
 
 ```sh
-scripts/compare_sizes.py madler_zlib.json zlibng.json --names "zlib,zlib-ng" -o sizes.svg
+uv run scripts/compare_sizes.py madler_zlib.json zlibng.json --names "zlib,zlib-ng" -o sizes.svg
 ```
 
 `scripts/compare_codecs.py` compares several codecs with the first one, a row per input
@@ -183,9 +186,9 @@ one level with the compressed size below it. A quoted pattern takes the fastest 
 several rounds of a codec.
 
 ```sh
-scripts/compare_codecs.py madler_zlib.json zlibng.json libdeflate.json zlib_rs.json \
+uv run scripts/compare_codecs.py madler_zlib.json zlibng.json libdeflate.json zlib_rs.json \
     --names "zlib,zlib-ng,libdeflate,zlib-rs" -o inflate.svg
-scripts/compare_codecs.py 'runs/*-madler_zlib.json' 'runs/*-zlibng.json' --level 6
+uv run scripts/compare_codecs.py 'runs/*-madler_zlib.json' 'runs/*-zlibng.json' --level 6
 ```
 
 `scripts/compare_machines.py` charts the time change between two builds on several
@@ -194,7 +197,7 @@ build, named to end in the build. It leaves a change unconfirmed when the rounds
 separate the builds, so give it at least 8 rounds of each.
 
 ```sh
-scripts/compare_machines.py runs/desktop runs/laptop --base 2.3.3 --head 2.4.0 \
+uv run scripts/compare_machines.py runs/desktop runs/laptop --base 2.3.3 --head 2.4.0 \
     --names "Desktop,Laptop" -o machines.svg
 ```
 
